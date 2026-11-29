@@ -3,3 +3,7 @@ llama-chat.sqlite-shm
 llama-chat.sqlite-wal
 .env
 .openai/
+node_modules/
+logs/
+dist/
+eval-resultado*.csv

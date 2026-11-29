@@ -1,0 +1,36 @@
+# Ambiente local: Postgres + pgvector e a API do Orquestrador.
+# O Ollama roda na própria máquina (fora do Compose); a API o alcança por host.docker.internal.
+# Portas 5432-5434 costumam estar ocupadas por outros Postgres: este usa 5435.
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: orq
+      POSTGRES_PASSWORD: orq
+      POSTGRES_DB: orquestrador
+    ports:
+      - "5435:5432"
+    volumes:
+      - orq_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U orq -d orquestrador"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://orq:orq@db:5432/orquestrador
+      OLLAMA_BASE_URL: http://host.docker.internal:11434
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "3100:3100"
+
+volumes:
+  orq_pgdata:
