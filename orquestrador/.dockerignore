@@ -1,0 +1,6 @@
+node_modules
+admin/dist
+.env
+*.log
+.git
+eval-resultado*.csv
